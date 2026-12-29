@@ -1,14 +1,12 @@
 # DevOps hands-on labs
 
-Notes from labs I have done myself, with the commands I used and the problems I solved.
+AWS and Linux labs I built, tested and documented myself, with architecture diagrams, screenshots and the problems I solved.
 
-| Topic | Where |
-|---|---|
-| Linux | [linux.md](linux.md) |
-| Networking | [networking.md](networking.md) |
-| Troubleshooting | [troubleshooting.md](troubleshooting.md) |
-| Bash, cron, Git and pull requests | [nginx-vakt](https://github.com/musab617/nginx-vakt) |
-| Docker, Compose, Flask and Redis | [docker-flask-redis](https://github.com/musab617/docker-flask-redis) |
-| AWS: VPC, subnets, NAT Gateway and EC2 | [aws/assignment-1-vpc](aws/assignment-1-vpc) |
+| Lab | What I did | Tech |
+|---|---|---|
+| [Highly available web tier](aws/assignment-2-alb) | Ran two servers in separate zones behind a load balancer, and tested failover by stopping one | AWS, ALB, EC2, health checks, nginx |
+| [Secure cloud network](aws/assignment-1-vpc) | Kept a private server off the public internet, reachable only through a bastion host | AWS, VPC, NAT Gateway, SSH, security groups |
+| [Containerized web app](https://github.com/musab617/docker-flask-redis) | Load balanced three containers and kept the data when they were removed | Docker Compose, Python, Flask, Redis, nginx |
+| [Service monitoring](https://github.com/musab617/nginx-vakt) | Wrote a script that restarts nginx automatically if it goes down | Bash, Linux, cron, systemd |
 
-Lab environment: Ubuntu virtual machines in VMware, and AWS (eu-north-1).
+Notes: [troubleshooting](troubleshooting.md), [Linux](linux.md), [networking](networking.md)
