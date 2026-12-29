@@ -1,8 +1,8 @@
-# AWS VPC with public and private subnets
+# Secure AWS network with public and private subnets
 
-A custom network on AWS with one server that is reachable from the internet and one that is not. The private server can still reach the internet through a NAT Gateway, for example to download updates.
+A custom VPC with two servers. One is reachable from the internet and acts as a bastion host. The other has no public IP: the only way in is SSH through the bastion, and it reaches the internet for updates through a NAT Gateway.
 
-Built in the AWS console in `eu-north-1` (Stockholm) as part of the CoderCo DevOps Academy.
+I built this in the AWS console in `eu-north-1` (Stockholm) during the CoderCo DevOps Academy.
 
 ## Architecture
 
@@ -30,7 +30,7 @@ flowchart TB
     igw --> net
 ```
 
-## What I built
+## Resources
 
 | Resource | Setup |
 | --- | --- |
@@ -50,32 +50,30 @@ flowchart TB
 
 ## Testing
 
-The private server has no public IP, so I connect through the public server (a bastion host):
+I logged in to the private server by jumping through the bastion:
 
 ```bash
 ssh -J ubuntu@<public-server-ip> ubuntu@<private-server-ip>
 ```
 
-**Before the NAT Gateway:** the private server could not reach the internet. All packets were lost.
+Without a NAT Gateway the server was fully cut off from the internet, and every ping was lost.
 
 ![Ping fails before NAT](screenshots/01-private-before-nat.png)
 
-**After the NAT Gateway and `private-rt`:** ping works, and `checkip.amazonaws.com` returns the Elastic IP of the NAT Gateway.
+Then I added the NAT Gateway and pointed `private-rt` at it. Ping worked, and `checkip.amazonaws.com` returned the Elastic IP of the NAT Gateway, so the outbound traffic really goes that way.
 
 ![Ping works after NAT](screenshots/02-private-after-nat.png)
 
-## What I learned
+## Design choices
 
-- A subnet is public because its route table points to an Internet Gateway, not because of its name.
-- The NAT Gateway must be in the public subnet, even though the private subnet uses it.
-- A security group can allow traffic from another security group. The rule keeps working if the server gets a new IP.
-- A NAT Gateway allows connections out, but nobody on the internet can start a connection in.
+- The NAT Gateway sits in the public subnet because it needs the route to the Internet Gateway itself.
+- `private-sg` allows SSH from `public-sg` instead of from an IP address, so the rule still works if the bastion gets a new IP.
+- SSH to the bastion is open to my IP only. The downside is that the rule has to be updated when my IP changes, for example when I turn on a VPN.
 
-## Challenges
+## A mistake I caught
 
-- I removed the outbound rule from a security group by mistake. Without it, the server could not start any connections out, so I added it back before launching.
-- SSH is only open to my IP. If my IP changes, for example when I turn on a VPN, the rule has to be updated.
+While setting up a security group I removed its outbound rule. The server would not have been able to start any connections out, so I added the rule back before launching.
 
 ## Clean up
 
-The EC2 servers, NAT Gateway and Elastic IP cost money while they exist, so I deleted them after testing. The VPC, subnets, route tables and security groups are free and are reused in the next assignment.
+I deleted the servers, the NAT Gateway and the Elastic IP after testing, since AWS bills for them as long as they exist. The rest of the network is free, and I reused it for the [load balancer lab](../assignment-2-alb).
